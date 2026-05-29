@@ -1,0 +1,147 @@
+<?php
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Contact;
+
+class ContactController extends Controller
+{
+    public function index()
+    {
+        return view('contact');
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|min:3',
+            'email' => 'required|email',
+            'phone' => 'required|digits:11',
+        ]);
+
+        Contact::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'phone' => $request->phone,
+        ]);
+        return redirect ()->back()->with('success','Data save ho gaya!');
+    }
+}
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Contact extends Model 
+{
+    protected $fillable = ['name', 'email','phone'];
+}
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support|Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('contacts', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('email');
+            $table->string('phone');
+            $table->timestmps();
+        });
+    } 
+
+    public function down(): void
+    {
+        Schema ::dropIfExists('contacts');
+    }
+};
+
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+   <meta charset='UTF-8'>
+   <title>Contact Form</title>
+   <style>
+       body {
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            aligin-items: center;
+            height: 100vh;
+            margin: 0;
+       }
+       .form-box {
+           background: white;
+           padding: 30px 40px;
+           border-radius: 10px;
+           box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+           width: 400px;
+       }
+       h2 { text-align: center; color: #333: margin-bottom: 20px; }
+       lable { font-weight: bold; font-size: 14px: }
+       input {
+
+       }
+       .error { color: red; font-size: 12px; margin-bottom: 6px; }
+       button {
+           width: 100%;
+           padding: 12px;
+           background: #27ae60;
+           color: white;
+           border: none;
+           border-radius: 6px;
+           font-size: 16px;
+           cursor: pointer;
+           margin-top: 10px;
+       }
+       button:hover { background: #219a52; }
+       .success {
+           background: #d4edda;
+           color: #155724;
+           padding: 10px;
+           border-radius: 6px;
+           text-align: center;
+           margin-bottom: 15px;
+       }
+    </style>
+</head>
+<body>
+
+<div class='form-box'>
+    <h2>Contact Form</h2>
+    {{-- Success Message --}}
+    @if(session('success'))
+        <div class='success'>{{ session('success') }}</div>
+    @endif
+
+    <form action='/submit' method='POST'>
+        @csrf
+
+        <label>Name</label>
+        <input type='text' name='name'  value='{{ old("name") }}' placeholder='Enter your name'>
+        @error('name') <div class='error'>{{ $message }}</div>
+        @enderror
+
+        <label>Email</label>
+        <input type='email' name='email' value='{{ old("email") }}'placeholder='Enter your email'>
+        @error('email') <div class='error'>{{ $message }}</div>
+        @enderror
+
+        <label>Phone</label>
+        <input type='text' name='phone' value='{{ old("phone") }}'placeholder='Enter 11-digit phone number'>
+        @error('phone') <div class='error'>{{ $message }}</div>
+        @enderror
+
+        <button type='submit'>Submit</button>
+    </form>
+</div>
+
+</body>
+</html>
